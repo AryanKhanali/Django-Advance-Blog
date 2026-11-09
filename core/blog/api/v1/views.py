@@ -3,11 +3,12 @@ from rest_framework.viewsets import ModelViewSet
 from ...models import Post,Category
 from rest_framework.reverse import reverse
 from .serializer import PostSerializer,CategorySerializer
-from .permissions import IsOwnerOrReadOnly
+from .permissions import IsOwnerOrReadOnly,IsAdminUserOrReadOnly
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 from .pagination import DefaultPagination
 from .filters import PostFilter
+from django.utils import timezone
 # from django.shortcuts import get_object_or_404
 # from rest_framework import status
 # from rest_framework.response import Response
@@ -74,19 +75,24 @@ the main viewsets for post class
 """
 class PostViewSet(ModelViewSet):
     serializer_class=PostSerializer
-    queryset=Post.objects.filter(status=True)
-    permission_classes=[IsAuthenticatedOrReadOnly,IsOwnerOrReadOnly]
+    permission_classes=[IsAdminUserOrReadOnly,IsOwnerOrReadOnly]
     filter_backends=[DjangoFilterBackend,SearchFilter]
     filterset_class=PostFilter
     search_fields=["title","content"]
     ordering=["-published_date"]
     pagination_class=DefaultPagination
+    def get_queryset(self):
+        qs = Post.objects.all()
+        if self.request.user.is_staff:
+            return qs
+        return qs.filter(status=True, published_date__lte=timezone.now())
     def perform_create(self, serializer):
         serializer.save(author=self.request.user.profile)
     def retrieve(self, request, *args, **kwargs):
         response=super().retrieve(request, *args, **kwargs)
         response.data["post_list"]=reverse("blog:api-v1:post-list", request=request)
         return response
+
 
 class CategoryViewSet(ModelViewSet):
     serializer_class=CategorySerializer

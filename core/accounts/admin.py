@@ -11,13 +11,13 @@ class CustomUserAdmin(UserAdmin):
     ordering=['-created_date']
     fieldsets=(
         ('authentication',{"fields":("email","password")}),
-        ('permissions',{"fields":("is_staff","is_superuser","is_active")}),
+        ('permissions',{"fields":("is_staff","is_superuser","is_active","is_verified")}),
         ('group permissions',{"fields":("groups","user_permissions")}),
         ('important date',{"fields":("last_login",)}),
         
     )
     add_fieldsets=(
-        ('authentication',{"fields":("email","password1","password2","is_staff","is_superuser","is_active")}),
+        ('authentication',{"fields":("email","password1","password2","is_staff","is_superuser","is_active","is_verified")}),
 
     )
 admin.site.register(Profile)

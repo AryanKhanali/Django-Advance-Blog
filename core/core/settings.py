@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "blog",
     "accounts",
     "rest_framework",
+    "rest_framework.authtoken",
     "django_filters",
     "drf_yasg"
     
@@ -132,3 +133,12 @@ MEDIA_ROOT=BASE_DIR/"media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 #config custom user 
 AUTH_USER_MODEL = 'accounts.User'
+
+#def settings
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.BasicAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication'
+    ]
+}

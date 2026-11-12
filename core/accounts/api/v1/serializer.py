@@ -107,3 +107,15 @@ class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model=Profile
         fields=("user","email","first_name","last_name","image","discription")
+class ActivationResendAPISerializer(serializers.Serializer):
+    email=serializers.empty(requred=True)
+    def validate(self, attrs):
+        email=attrs.get("email")
+        try:
+            user_obj=User.objects.get(email=email)
+        except User.DoesNotExist:
+            raise serializers.ValidationError({"details":"user does not exist"})
+        if user_obj.is_verified:
+            raise serializers.ValidationError({"details":"user is alredy activated"})
+        attrs["user"]=user_obj
+        return super().validate(attrs)

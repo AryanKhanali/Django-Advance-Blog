@@ -7,11 +7,18 @@ from rest_framework.authtoken.models import Token
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializer import CostumTokenObtainPairSerializer,ChangePasswordSerializer,ProfileSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
+from .serializer import CostumTokenObtainPairSerializer,ChangePasswordSerializer,ProfileSerializer,ActivationResendAPISerializer
 from ...models import User,Profile
 from django.shortcuts import get_object_or_404
 from .permissions import IsVerifiedOnly
-
+from .utils import EmailThread
+from jwt.exceptions import ExpiredSignatureError,InvalidTokenError
+from decouple import config
+import jwt
+from django.contrib.auth import get_user_model
+from mail_templated import send_mail,EmailMessage
+User=get_user_model()
 class CostumDiscardAuthToken(APIView):
     permission_classes=[IsAuthenticated]
     def post(self,request):
@@ -29,8 +36,17 @@ class RegistationApiView(generics.GenericAPIView):
             data={
                 "email":serializer.validated_data["email"]
             }
+            user_obj=get_object_or_404(User.objects.select_related("profile"),email=serializer.validated_data["email"])
+            token=self.get_token_for_user(user_obj)
+            email_obj=EmailMessage("email/activation.html",
+                                {"token":token,"name":user_obj.profile.first_name},
+                                "noreply@example.com", [user_obj.email])
+            EmailThread(email_obj).start()
             return Response(data,status=status.HTTP_201_CREATED)
         return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+    def get_token_for_user(self,user):
+        refresh=RefreshToken.for_user(user)
+        return str(refresh.access_token)
 
 class CostumObtainAuthToken(ObtainAuthToken):
     serializer_class=CostumAuthTokenSerializer
@@ -96,3 +112,45 @@ class ProfileAPIView(generics.RetrieveAPIView):
         obj=get_object_or_404(queryset,user=self.request.user)
         self.check_object_permissions(self.request,obj)
         return obj
+
+class ActivationAPIView(APIView):
+    def get(self,request,token):
+        try:
+            token_obj=jwt.decode(token,config("SECRET_KEY"),algorithms=["HS256"])
+            user_id=token_obj.get("user_id")
+        except ExpiredSignatureError:
+            return Response({"details":"token hs been expired"},status=status.HTTP_400_BAD_REQUEST)
+        except InvalidTokenError:
+            return Response({"details":"token is not valid"},status=status.HTTP_400_BAD_REQUEST)
+        user_obj=get_object_or_404(User,id=user_id)
+        if user_obj.is_verified:
+            return Response({"details":"your accounts already activated!"})
+        user_obj.is_verified=True
+        user_obj.is_active=True
+        user_obj.save()
+        return Response({"details":"your account have been verified and activated successfull"})
+
+
+class ActivationResendAPIView(generics.GenericAPIView):
+    serializer_class=ActivationResendAPISerializer
+    def post(self,request,token,*args,**kwargs):
+        self.serializer_class(data=request.data)
+        self.serializer_class.is_valid(raise_exception=True)
+        user_obj=self.serializer_class.validated_data["user"]
+        token=self.get_token_for_user(user_obj)
+        email_obj=EmailMessage("email/activation.html",
+                                {"token":token,"name":user_obj.profile.first_name},
+                                "noreply@example.com", [user_obj.email])
+        EmailThread(email_obj).start()
+
+    
+    def get_token_for_user(self,user):
+            refresh=RefreshToken.for_user(user)
+            return str(refresh.access_token)
+    
+    
+        
+    
+        
+
+    

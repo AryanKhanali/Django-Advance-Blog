@@ -27,5 +27,10 @@ urlpatterns=[
 
 
     #profile endpoint
-    path("profile/",views.ProfileAPIView.as_view(),name="profile")
+    path("profile/",views.ProfileAPIView.as_view(),name="profile"),
+
+
+    #activation email
+    path("activation/confirm/<str:token>",views.ActivationAPIView.as_view(),name="activation"),
+    path("activation/resend/<str:token>",views.ActivationResendAPIView.as_view(),name="activation-resend")
 ]

@@ -1,5 +1,5 @@
+from accounts.models import Profile, User
 from django.contrib import admin
-from accounts.models import User, Profile
 from django.contrib.auth.admin import UserAdmin
 
 

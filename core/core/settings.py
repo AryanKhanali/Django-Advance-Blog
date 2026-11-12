@@ -1,3 +1,5 @@
+import os
+
 """
 Django settings for core project.
 
@@ -11,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+
 from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -146,7 +149,6 @@ REST_FRAMEWORK = {
 }
 
 # email sending settings
-import os
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")

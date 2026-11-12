@@ -1,2 +1,2 @@
-from .users import *
-from .profiles import *
+from .profiles import Profile
+from .users import User, UserManager

@@ -1,5 +1,6 @@
 import django_filters
-from ...models import Post, Category
+
+from ...models import Category, Post
 
 
 class PostFilter(django_filters.FilterSet):

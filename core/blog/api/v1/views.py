@@ -1,14 +1,15 @@
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
-from rest_framework.viewsets import ModelViewSet
-from ...models import Post, Category
-from rest_framework.reverse import reverse
-from .serializer import PostSerializer, CategorySerializer
-from .permissions import IsOwnerOrReadOnly, IsAdminUserOrReadOnly
+from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
-from .pagination import DefaultPagination
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.reverse import reverse
+from rest_framework.viewsets import ModelViewSet
+
+from ...models import Category, Post
 from .filters import PostFilter
-from django.utils import timezone
+from .pagination import DefaultPagination
+from .permissions import IsAdminUserOrReadOnly, IsOwnerOrReadOnly
+from .serializer import CategorySerializer, PostSerializer
 
 # from django.shortcuts import get_object_or_404
 # from rest_framework import status

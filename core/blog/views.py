@@ -1,9 +1,9 @@
-from django.shortcuts import render
-from django.utils import timezone
 from django.urls import reverse_lazy
-from django.views.generic import TemplateView, ListView, CreateView, DetailView
-from .models import Post
+from django.utils import timezone
+from django.views.generic import CreateView, DetailView, ListView, TemplateView
+
 from .froms import PostCreateForm
+from .models import Post
 
 # Create your views here.
 

@@ -1,28 +1,25 @@
-from rest_framework import generics
-from rest_framework.response import Response
-from rest_framework import status
-from .serializer import RegistationSerializer, CostumAuthTokenSerializer
-from rest_framework.authtoken.views import ObtainAuthToken
-from rest_framework.authtoken.models import Token
-from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
-from rest_framework_simplejwt.views import TokenObtainPairView
-from rest_framework_simplejwt.tokens import RefreshToken
-from .serializer import (
-    CostumTokenObtainPairSerializer,
-    ChangePasswordSerializer,
-    ProfileSerializer,
-    ActivationResendAPISerializer,
-)
-from ...models import User, Profile
-from django.shortcuts import get_object_or_404
-from .permissions import IsVerifiedOnly
-from .utils import EmailThread
-from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
-from decouple import config
 import jwt
+from decouple import config
 from django.contrib.auth import get_user_model
-from mail_templated import send_mail, EmailMessage
+from django.shortcuts import get_object_or_404
+from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
+from mail_templated import EmailMessage
+from rest_framework import generics, status
+from rest_framework.authtoken.models import Token
+from rest_framework.authtoken.views import ObtainAuthToken
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+from ...models import Profile
+from .permissions import IsVerifiedOnly
+from .serializer import (ActivationResendAPISerializer,
+                         ChangePasswordSerializer, CostumAuthTokenSerializer,
+                         CostumTokenObtainPairSerializer, ProfileSerializer,
+                         RegistationSerializer)
+from .utils import EmailThread
 
 User = get_user_model()
 

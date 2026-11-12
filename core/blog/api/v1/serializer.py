@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from ...models import Post, Category
+
+from ...models import Category, Post
 
 
 class CategorySerializer(serializers.ModelSerializer):

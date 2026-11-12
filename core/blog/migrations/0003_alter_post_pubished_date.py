@@ -7,13 +7,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('blog', '0002_rename_categoty_post_category'),
+        ("blog", "0002_rename_categoty_post_category"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='post',
-            name='pubished_date',
+            model_name="post",
+            name="pubished_date",
             field=models.DateTimeField(default=django.utils.timezone.now),
         ),
     ]

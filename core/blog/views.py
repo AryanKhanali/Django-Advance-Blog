@@ -1,7 +1,7 @@
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DetailView, ListView, TemplateView
-
+from django.contrib.auth.mixins import LoginRequiredMixin
 from .froms import PostCreateForm
 from .models import Post
 
@@ -26,7 +26,7 @@ class PostListView(ListView):
         return posts
 
 
-class PostDetailView(DetailView):
+class PostDetailView(LoginRequiredMixin,DetailView):
     model = Post
     context_object_name = "post"
 

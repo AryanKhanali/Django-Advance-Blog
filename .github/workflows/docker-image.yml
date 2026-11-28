@@ -19,11 +19,12 @@ jobs:
       - name: Start services
         run: docker compose up -d 
       - name: Memory information
-        run: free -h
-            df -h
+        run: |
+          free -h
+          df -h
       
       - name: Test
-        run: docker compose exec -it backend sh -c "pytest ."
+        run: docker compose exec -T backend pytest .
 
       - name: Check System Resources
         if: always()

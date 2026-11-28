@@ -22,7 +22,26 @@ jobs:
         run: |
           free -h
           df -h
+      - name: Inspect Docker Memory
+        run: |
+          CONTAINER=$(docker compose ps -q backend)
       
+          docker inspect "$CONTAINER" \
+            --format 'Memory Limit: {{.HostConfig.Memory}}'
+      
+          docker inspect "$CONTAINER" \
+            --format 'OOM Killed: {{.State.OOMKilled}}'
+      
+          docker compose exec -T backend sh -c '
+            echo "=== Memory Max ==="
+            cat /sys/fs/cgroup/memory.max
+      
+            echo "=== Memory Events ==="
+            cat /sys/fs/cgroup/memory.events
+      
+            echo "=== Memory Current ==="
+            cat /sys/fs/cgroup/memory.current
+          '
       - name: Test
         run: docker compose exec -T backend python -m pytest .
 

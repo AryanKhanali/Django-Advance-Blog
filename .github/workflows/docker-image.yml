@@ -24,7 +24,7 @@ jobs:
           df -h
       
       - name: Test
-        run: docker compose exec -T backend pytest .
+        run: docker compose exec -T backend python -m pytest .
 
       - name: Check System Resources
         if: always()

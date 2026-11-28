@@ -15,8 +15,9 @@ def api_client():
 
 @pytest.fixture
 def make_user(db):
-    def _make(email, is_staff=False, password=PASSWORD,
-              is_active=True, is_verified=True):
+    def _make(
+        email, is_staff=False, password=PASSWORD, is_active=True, is_verified=True
+    ):
         return User.objects.create_user(
             email=email,
             password=password,

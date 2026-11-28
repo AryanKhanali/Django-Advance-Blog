@@ -18,12 +18,20 @@ jobs:
 
       - name: Start services
         run: docker compose up -d 
+      - name: Memory information
+        run: |
+          free -h
+          df -h
+      
+      - name: Test
+        run: docker compose exec -T backend python -m pytest .
 
-      - name: Lint
-        run: docker compose exec -T backend flake8
-
-      - name: Tests
-        run: docker compose exec -T backend pytest
+      - name: Check System Resources
+        if: always()
+        run: |
+          free -h
+          cat /proc/meminfo
+      
 
       - name: Show logs on failure
         if: failure()

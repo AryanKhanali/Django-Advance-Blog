@@ -48,7 +48,9 @@ class TestChangePassword:
         assert response.status_code == 400
         assert "password" in response.json()
 
-    @pytest.mark.parametrize("missing", ["old_password", "new_password", "new_password1"])
+    @pytest.mark.parametrize(
+        "missing", ["old_password", "new_password", "new_password1"]
+    )
     def test_required_fields(self, auth_client, user, missing):
         data = body()
         data.pop(missing)

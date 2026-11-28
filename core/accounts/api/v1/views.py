@@ -151,7 +151,7 @@ class ActivationAPIView(APIView):
         if user_obj.is_verified:
             return Response({"details": "your accounts already activated!"})
         user_obj.is_verified = True
-        user_obj.is_active=True
+        user_obj.is_active = True
         user_obj.save()
         return Response(
             {"details": "your account have been verified and activated successfull"}

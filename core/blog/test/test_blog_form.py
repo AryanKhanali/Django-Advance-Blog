@@ -1,5 +1,5 @@
 from django.test import TestCase
-from ..models import Category, Post
+from ..models import Category
 from ..froms import PostCreateForm
 from django.utils import timezone
 from django.contrib.auth import get_user_model

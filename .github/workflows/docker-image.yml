@@ -17,39 +17,12 @@ jobs:
         run: cp .env.example .env
 
       - name: Start services
-        run: docker compose up -d 
-      - name: Memory information
-        run: |
-          free -h
-          df -h
-      - name: Inspect Docker Memory
-        run: |
-          CONTAINER=$(docker compose ps -q backend)
-      
-          docker inspect "$CONTAINER" \
-            --format 'Memory Limit: {{.HostConfig.Memory}}'
-      
-          docker inspect "$CONTAINER" \
-            --format 'OOM Killed: {{.State.OOMKilled}}'
-      
-          docker compose exec -T backend sh -c '
-            echo "=== Memory Max ==="
-            cat /sys/fs/cgroup/memory.max
-      
-            echo "=== Memory Events ==="
-            cat /sys/fs/cgroup/memory.events
-      
-            echo "=== Memory Current ==="
-            cat /sys/fs/cgroup/memory.current
-          '
-      - name: Test
-        run: docker compose exec -T backend python -m pytest .
+        run: docker compose up -d smtp4dev
 
-      - name: Check System Resources
-        if: always()
-        run: |
-          free -h
-          cat /proc/meminfo
+      - name: Test
+        run: docker compose run --rm --no-deps backend python -m pytest -vv -s
+
+     
       
 
       - name: Show logs on failure

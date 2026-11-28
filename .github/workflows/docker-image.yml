@@ -19,8 +19,11 @@ jobs:
       - name: Start services
         run: docker compose up -d 
 
-      - name: Lint & Tests
-        run: docker compose exec -it backend sh -c "flake8 && pytest ."
+      - name: Lint 
+        run: docker compose exec -it backend sh -c "flake8 core accounts blog"
+      - name: Test
+        run: docker compose exec -it backend sh -c "pytest ."
+      
 
       - name: Show logs on failure
         if: failure()

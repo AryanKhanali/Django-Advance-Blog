@@ -11,7 +11,9 @@ class CategorySerializer(serializers.ModelSerializer):
 
 class PostSerializer(serializers.ModelSerializer):
     snippet = serializers.ReadOnlyField(source="get_snippet")
-    reative_url = serializers.URLField(source="get_absolute_api_url", read_only=True)
+    reative_url = serializers.ReadOnlyField(
+        source="get_absolute_api_url", read_only=True
+    )
     absolute_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -20,6 +22,7 @@ class PostSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "author",
+            "image",
             "content",
             "status",
             "category",
@@ -33,7 +36,7 @@ class PostSerializer(serializers.ModelSerializer):
 
     def get_absolute_url(self, obj):
         request = self.context.get("request")
-        return request.build_absolute_uri(obj.pk)
+        return request.build_absolute_uri(obj.get_absolute_api_url())
 
     def to_representation(self, instance):
         request = self.context.get("request")

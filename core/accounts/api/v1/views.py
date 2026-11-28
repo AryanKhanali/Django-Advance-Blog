@@ -15,10 +15,14 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 
 from ...models import Profile
 from .permissions import IsVerifiedOnly
-from .serializer import (ActivationResendAPISerializer,
-                         ChangePasswordSerializer, CostumAuthTokenSerializer,
-                         CostumTokenObtainPairSerializer, ProfileSerializer,
-                         RegistationSerializer)
+from .serializer import (
+    ActivationResendAPISerializer,
+    ChangePasswordSerializer,
+    CostumAuthTokenSerializer,
+    CostumTokenObtainPairSerializer,
+    ProfileSerializer,
+    RegistationSerializer,
+)
 from .utils import EmailThread
 
 User = get_user_model()

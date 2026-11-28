@@ -1,4 +1,4 @@
-version: '29.7.2'
+
 services:
   backend:
     image: django:5.2.17

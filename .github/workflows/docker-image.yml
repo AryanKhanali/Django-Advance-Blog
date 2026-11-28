@@ -29,6 +29,4 @@ jobs:
         if: failure()
         run: docker compose logs
 
-      - name: Stop services
-        if: always()
-        run: docker compose down -v
+

@@ -1,0 +1,34 @@
+name: Docker Image CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Create .env
+        run: cp .env.example .env
+
+      - name: Start services
+        run: docker compose up -d --build
+
+      - name: Lint
+        run: docker compose exec -T backend flake8
+
+      - name: Tests
+        run: docker compose exec -T backend pytest
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop services
+        if: always()
+        run: docker compose down -v

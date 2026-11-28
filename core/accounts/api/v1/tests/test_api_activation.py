@@ -77,8 +77,12 @@ class TestActivationConfirm:
 
 @pytest.mark.django_db
 class TestActivationResend:
-    def test_resend_for_unverified_user(self, api_client, unverified_user, mock_email_thread):
-        response = api_client.post(RESEND, {"email": unverified_user.email}, format="json")
+    def test_resend_for_unverified_user(
+        self, api_client, unverified_user, mock_email_thread
+    ):
+        response = api_client.post(
+            RESEND, {"email": unverified_user.email}, format="json"
+        )
         assert response.status_code == 200
         mock_email_thread.return_value.start.assert_called_once()
 

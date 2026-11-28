@@ -1,11 +1,11 @@
+from unittest.mock import MagicMock
+
 import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
-from ....models import Category
-from ....models import Post
-from accounts.models import Profile
 
 User = get_user_model()
+PASSWORD = "Test@12345"
 
 
 @pytest.fixture
@@ -15,12 +15,15 @@ def api_client():
 
 @pytest.fixture
 def make_user(db):
-    def _make(email, is_staff=False, password="Test@12345"):
-        user = User.objects.create_user(email=email, password=password)
-        user.is_staff = is_staff
-        user.save()
-        Profile.objects.get_or_create(user=user)
-        return user
+    def _make(email, is_staff=False, password=PASSWORD,
+              is_active=True, is_verified=True):
+        return User.objects.create_user(
+            email=email,
+            password=password,
+            is_staff=is_staff,
+            is_active=is_active,
+            is_verified=is_verified,
+        )
 
     return _make
 
@@ -46,7 +49,18 @@ def other_staff(make_user):
 
 
 @pytest.fixture
-def auth_client(api_client):
+def unverified_user(make_user):
+    return make_user("unverified@test.com", is_verified=False)
+
+
+@pytest.fixture
+def registered_like_user(make_user):
+    """دقیقاً شبیه کاربری که تازه ثبت‌نام کرده: غیرفعال و تأییدنشده"""
+    return make_user("new@test.com", is_active=False, is_verified=False)
+
+
+@pytest.fixture
+def auth_client():
     def _auth(user):
         client = APIClient()
         client.force_authenticate(user=user)
@@ -56,13 +70,22 @@ def auth_client(api_client):
 
 
 @pytest.fixture
+def mock_email_thread(monkeypatch):
+    mock = MagicMock()
+    monkeypatch.setattr("accounts.api.v1.views.EmailThread", mock)
+    return mock
+
+
+@pytest.fixture
 def category(db):
+    from blog.models import Category
 
     return Category.objects.create(name="Tech")
 
 
 @pytest.fixture
 def make_post(db, category):
+    from blog.models import Post
 
     def _make(author_user, **kwargs):
         data = {

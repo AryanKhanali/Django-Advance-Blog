@@ -1,0 +1,22 @@
+name: Docker Image CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Docker-Compose
+      run: docker compose up -d
+    - name: run tests
+      run: docker compose exec -it backend sh -c "python manage.py test"
+          docker compose exec -it backend sh -c "flake8 && pytest ."
+    

@@ -14,6 +14,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from ...models import Profile
+from ...tasks import send_email_task
 from .permissions import IsVerifiedOnly
 from .serializer import (
     ActivationResendAPISerializer,
@@ -49,13 +50,11 @@ class RegistationApiView(generics.GenericAPIView):
                 email=serializer.validated_data["email"],
             )
             token = self.get_token_for_user(user_obj)
-            email_obj = EmailMessage(
-                "email/activation.html",
-                {"token": token, "name": user_obj.profile.first_name},
-                "noreply@example.com",
-                [user_obj.email],
+            send_email_task.delay(
+                token=token,
+                name=user_obj.profile.first_name,
+                user_email=user_obj.email,
             )
-            EmailThread(email_obj).start()
             return Response(data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -166,15 +165,10 @@ class ActivationResendAPIView(generics.GenericAPIView):
         serializer.is_valid(raise_exception=True)
         user_obj = serializer.validated_data["user"]
         token = self.get_token_for_user(user_obj)
-        email_obj = EmailMessage(
-            "email/activation.html",
-            {"token": token, "name": user_obj.profile.first_name},
-            "noreply@example.com",
-            [user_obj.email],
-        )
-        EmailThread(email_obj).start()
-        return Response(
-            {"details": "activation email was send"}, status=status.HTTP_200_OK
+        send_email_task(
+            token=token,
+            name=user_obj.profile.first_name,
+            user_email=user_obj.email,
         )
 
     def get_token_for_user(self, user):
